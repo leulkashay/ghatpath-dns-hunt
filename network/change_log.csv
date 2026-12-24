@@ -1,0 +1,6 @@
+change_id,when_ist,title,systems,details
+CHG-2026-109,2026-11-12 18:00,Kiosk software 4.2 rolled out,All *-KSK-01 kiosks,"Heartbeat moved from every 10 minutes to every 5 minutes."
+CHG-2026-118,2026-11-18 11:00,New online payment partner live,HQ-SRV-BKG01; HQ-SRV-BKG02,"Online payments now go to SahyaPay (fictional) at api.sahyapay.example. api.paysetu.example stays in use for refunds until 31 Dec 2026."
+CHG-2026-119,2026-11-19 09:00,New laptop image for Accounts,HQ-LT-ACC01; HQ-LT-ACC02; HQ-LT-ACC03,"Re-imaged with the November build. HQ-LT-ACC07 is booked for next week."
+CHG-2026-121,2026-11-20 06:10,Counter PC restarted at Belagavi depot,BGM-CTR-02,"Depot supervisor reported the PC 'very slow since Tuesday'. Restarted by depot staff. No other action. IT ticket INC-2307 open."
+CHG-2026-123,2026-11-21 00:30,Monthly patching of head-office servers,HQ-SRV-*,"Patch window 00:30 to 01:00 IST. All servers patched and restarted by 00:58."
