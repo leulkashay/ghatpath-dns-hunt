@@ -3,13 +3,13 @@
 All three rules were run against the full hunt week (Mon 16 Nov 00:00 to Sun 22 Nov 23:59 IST,
 120,605 queries after cleaning). "Alerts" below are the counts on **this week's data**.
 Python implementations of all three rules are in 'hunt/07_detections.py'; rerun them with
-'python hunt/07_detections.py`.
+`python hunt/07_detections.py`.
 
 Allow-list used by every rule (both files ship with the kit):
 
 - 'network/known_services.csv' — the 17 domains IT already knows about
-- change-log additions: 'sahyapay.example' (CHG-2026-118, new payment partner live 18 Nov 11:00 IST)
-- 'gcl.internal' internal zone, including the known 'wpad' misconfiguration (INC-2291)
+- change-log additions: `sahyapay.example` (CHG-2026-118, new payment partner live 18 Nov 11:00 IST)
+- `gcl.internal` internal zone, including the known 'wpad' misconfiguration (INC-2291)
 
 ---
 
@@ -29,7 +29,7 @@ which stops at 23:30.
 
 **Pseudo-code**
 
-"""
+```
 for (device, domain), queries in week.group_by("hostname", "reg_domain"):
     if len(queries) < 50: continue
     gaps = diffs(sorted(queries.ts))            # seconds
@@ -39,7 +39,7 @@ for (device, domain), queries in week.group_by("hostname", "reg_domain"):
     if len({t.hour for t in queries.ts if t.hour <= 4}) < 3: continue
     if domain in allow_list: continue
     alert(device, domain, med)
-"""
+```
 
 **Results on this week's data (hunt/07_detections.py):**
 
