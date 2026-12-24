@@ -1,0 +1,20 @@
+# Ghatpath DNS threat hunt 16-22 Nov 2026 - block at both resolvers (dns-hq, dns-depots)
+# All names are fictional .example domains seen in this week's logs; none is a known service.
+# H1 beacon / C2 check-in (BGM-CTR-02)
+cdn-mirror-sync.example
+# H3 exfil tunnel endpoint (HQ-SRV-RPT01)
+cloudsync-backup.example
+# H4 typosquat of ghatpath.example refunds page (BGM-CTR-02)
+ghatpaht-refunds.example
+# H4 dropper visited by BGM-CTR-02 before beacon
+quickfile-share.example
+# H4 fake invoice tool visited by HQ-LT-ACC07 before DGA
+invoice-viewer-pro.example
+# H4 rare single-visit domain on HQ-LT-ACC07 (watchlist)
+filmdeals.example
+# H2 live DGA C2 of 19 Nov
+bzd4oepvbncride.example
+# H2 live DGA C2 of 20 Nov
+vxecauqwrzert.example
+# H2 live DGA C2 of 21 Nov
+ijskfrgluefp.example
