@@ -2,23 +2,23 @@
 
 All three rules were run against the full hunt week (Mon 16 Nov 00:00 to Sun 22 Nov 23:59 IST,
 120,605 queries after cleaning). "Alerts" below are the counts on **this week's data**.
-Python implementations of all three rules are in `hunt/07_detections.py`; rerun them with
-`python hunt/07_detections.py`.
+Python implementations of all three rules are in 'hunt/07_detections.py'; rerun them with
+'python hunt/07_detections.py`.
 
 Allow-list used by every rule (both files ship with the kit):
 
-- `network/known_services.csv` — the 17 domains IT already knows about
-- change-log additions: `sahyapay.example` (CHG-2026-118, new payment partner live 18 Nov 11:00 IST)
-- `gcl.internal` internal zone, including the known `wpad` misconfiguration (INC-2291)
+- 'network/known_services.csv' — the 17 domains IT already knows about
+- change-log additions: 'sahyapay.example' (CHG-2026-118, new payment partner live 18 Nov 11:00 IST)
+- 'gcl.internal' internal zone, including the known 'wpad' misconfiguration (INC-2291)
 
 ---
 
-## R1 — Beaconing (H1): near-regular calls to an unknown domain, day and night
+# R1 — Beaconing (H1): near-regular calls to an unknown domain, day and night
 
 **Logic.** For every (device, registered domain) pair: take the queries of the week, compute the
-gaps between consecutive queries, and alert when the pair (a) has ≥ 50 queries, (b) has a median
-gap between 60 s and 3600 s, (c) has gap spread `(p90 − p10) / median ≤ 0.5` (regular, but with
-jitter — real beacons are never perfectly regular), (d) is active in ≥ 3 deep-night hours
+gaps between consecutive queries, and alert when the pair (a) has >= 50 queries, (b) has a median
+gap between 60 s and 3600 s, (c) has gap spread '(p90 − p10) / median =< 0.5' (regular, but with
+jitter — real beacons are never perfectly regular), (d) is active in >= 3 deep-night hours
 (00:00–04:59 IST, when kiosks and call-centre PCs are off), and (e) the domain is **not** on the
 allow-list.
 
@@ -29,7 +29,7 @@ which stops at 23:30.
 
 **Pseudo-code**
 
-```
+"""
 for (device, domain), queries in week.group_by("hostname", "reg_domain"):
     if len(queries) < 50: continue
     gaps = diffs(sorted(queries.ts))            # seconds
@@ -39,7 +39,7 @@ for (device, domain), queries in week.group_by("hostname", "reg_domain"):
     if len({t.hour for t in queries.ts if t.hour <= 4}) < 3: continue
     if domain in allow_list: continue
     alert(device, domain, med)
-```
+"""
 
 **Results on this week's data (hunt/07_detections.py):**
 
@@ -58,7 +58,7 @@ benign night-active beacons in this network. On clean weeks the rule should fire
 **Logic.** Group NXDOMAIN answers by device and 10-minute bucket. Alert when one device produces
 **≥ 10 distinct NXDOMAIN names in one bucket**. Merge alerting buckets less than 20 minutes apart
 into one incident, so one burst = one alert. No allow-list needed: printers (wpad, 1 name) and
-human typos (≤ 2 names in any bucket on this network) never reach 10.
+human typos (=< 2 names in any bucket on this network) never reach 10.
 
 **Why 10.** The DGA we found runs ~23 names per wave, and the noisiest legitimate behaviour
 (human typos, 137 lookups across 59 devices) never exceeds 2 distinct names in a bucket. 10 sits
@@ -87,8 +87,8 @@ for burst in bursts: alert(device, burst.start, burst.end, names_in_burst)
 
 ## R3 — DNS tunnelling (H3): data hidden in query names
 
-**Logic.** For every (device, registered domain) pair: alert when (a) ≥ 100 unique query names
-under one parent domain in the week, (b) ≥ 50 % of them are TXT, and (c) the longest DNS label is
+**Logic.** For every (device, registered domain) pair: alert when (a) >= 100 unique query names
+under one parent domain in the week, (b) >= 50 % of them are TXT, and (c) the longest DNS label is
 **≥ 40 characters**. Condition (c) is the discriminator: the only other heavy TXT user in this
 network (avshield file-reputation hashes) uses fixed 32-character hex labels, while a tunnel has
 to pack payload into long labels (up to 63 characters per label).
