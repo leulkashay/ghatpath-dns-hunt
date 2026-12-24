@@ -1,12 +1,13 @@
 # HUNT-REPORT — Ghatpath Coach Lines DNS threat hunt
 
+
 **Window:** Monday 16 November 2026 00:00 IST → Sunday 22 November 2026 23:59 IST
 **Scope:** the kit only, worked offline. No domain or IP from the logs was ever resolved,
 browsed or looked up.
 **Companion files:** `findings.csv` (16 rows), `blocklist.txt` (9 domains), `detections.md`
 (3 rules), `hunt/` (every number below comes from these scripts).
 
-## Summary (for the security lead)
+# Summary (for the security lead)
 
 - **Three devices are compromised.** `BGM-CTR-02` (Belagavi ticket counter PC) beacons to
   `status.cdn-mirror-sync.example` every ~5 minutes since Tue 17 Nov 14:25 IST — H1 confirmed.
@@ -23,7 +24,7 @@ browsed or looked up.
 - **Block 9 registered domains now** (blocklist.txt), rebuild ACC07 and BGM-CTR-02 from clean
   media, and review HQ-SRV-RPT01 — see Recommendations.
 
-## 1. Log preparation — and the problems in the logs themselves
+# 1. Log preparation — and the problems in the logs themselves
 
 Both logs were parsed into one table (`hunt/00_build_table.py`), every record carrying
 timezone-aware times in UTC and IST, a normalised query name, and the **hostname of the device
@@ -60,7 +61,7 @@ resolver logs full answers. Case differences (`API.GHATPATH.EXAMPLE`) and traili
 normalised before any counting, and the 57 duplicated lines were removed **before** every count
 in this report.
 
-## 2. What normal looks like (the profile)
+# 2. What normal looks like (the profile)
 
 `hunt/01_profile.py` (output: `hunt/output/profile.md`). Headlines:
 
@@ -87,7 +88,7 @@ in this report.
   5-minute kiosk heartbeat; CHG-2026-119 explains why ACC01–03 are quiet — and why **ACC07
   still runs the old image**; CHG-2026-121 and CHG-2026-123 matter below.
 
-## 3. H1 — Beaconing: **CONFIRMED** (BGM-CTR-02)
+# 3. H1 — Beaconing: **CONFIRMED** (BGM-CTR-02)
 
 **Method** (`hunt/02_h1_beaconing.py`): for every (device, domain) pair with ≥ 50 weekly
 queries, compute the gap distribution and check for near-regular intervals, 24 h coverage and
@@ -115,7 +116,7 @@ deep-night activity; compare against the allow-listed beacons.
 check-in, wpad NXDOMAIN, avshield TXT, fastcdn hex names — each matches its
 `known_services.csv` entry in domain, cadence and hours; none runs 24×7 to an unknown domain.
 
-## 4. H2 — Domain generation: **CONFIRMED** (HQ-LT-ACC07)
+# 4. H2 — Domain generation: **CONFIRMED** (HQ-LT-ACC07)
 
 **Method** (`hunt/03_h2_dga.py`): distinct NXDOMAIN names per device per 10-minute bucket;
 bursts = buckets with ≥ 10 distinct names; per burst day, find the family member that RESOLVED.
@@ -140,7 +141,7 @@ bursts = buckets with ≥ 10 distinct names; per burst day, find the family memb
   human typos of popular sites (`hotetlools`, `gaonprotal`, `jobsbtamya360`, …) spread over 59
   devices and 7 days, never more than 2 distinct names in any 10-minute window.
 
-## 5. H3 — DNS tunnelling: **CONFIRMED** (HQ-SRV-RPT01), data left the network
+# 5. H3 — DNS tunnelling: **CONFIRMED** (HQ-SRV-RPT01), data left the network
 
 **Method** (`hunt/04_h3_tunnel.py`): per (device, domain) pair, unique-name count, TXT share
 and longest label; then offline reconstruction of the stream.
@@ -210,7 +211,7 @@ Note: after the restart the old IP 10.23.0.42 was **reused by BGM-OFF-01** (20 N
 21 Nov 09:13 IST lease windows). Any IP-based count would now credit the beacon to the office
 PC; the lease-aware attribution in this hunt does not.
 
-### HQ-LT-ACC07 — Accounts staff laptop (DHCP, new lease each day)
+# HQ-LT-ACC07 — Accounts staff laptop (DHCP, new lease each day)
 
 | when | what |
 |---|---|
@@ -220,7 +221,7 @@ PC; the lease-aware attribution in this hunt does not.
 | Fri 20 (10.10.1.112) | **second burst** 09:49–18:28 (838 NX, C2 `vxecauqwrzert.example`) |
 | Sat 21 (10.10.1.64) | **third burst** 09:53–13:55 (221 NX, C2 `ijskfrgluefp.example`); last activity 13:56, then silent (weekend) |
 
-### HQ-SRV-RPT01 — Reporting server (static 10.10.5.21)
+# HQ-SRV-RPT01 — Reporting server (static 10.10.5.21)
 
 | when | what |
 |---|---|
@@ -232,7 +233,7 @@ PC; the lease-aware attribution in this hunt does not.
 | Sat 21 **02:35:17** | `end.01038.k7q2.t.` marker — **74,165 bytes of booking CSV gone** |
 | Sat 21 → Sun 22 | back to the quiet normal profile |
 
-## 8. What data left the network
+# 8. What data left the network
 
 - **What:** booking records — booking id, travel date, route, coach, seat, fare in rupees,
   sales channel, passenger reference; **74,165 bytes, 1,228 rows** (one truncated final row),
@@ -246,7 +247,7 @@ PC; the lease-aware attribution in this hunt does not.
 - **Hidden in DNS, not carried by it:** the resolvers answered every query normally; only the
   *queries* carried the payload, which is why nothing but DNS analysis sees it.
 
-## 9. Benign look-alikes ruled out (summary)
+# 9. Benign look-alikes ruled out (summary)
 
 | pattern | looked like | why it is normal |
 |---|---|---|
@@ -258,7 +259,7 @@ PC; the lease-aware attribution in this hunt does not.
 | `sahyapay.example` (744, 2 devices) | H4 rare domain | CHG-2026-118, live 18 Nov 11:00, first query 11:20, booking servers only |
 | 137 one-off typos on 59 devices | H2 bursts | ≤ 2 distinct NX names per 10-min window anywhere outside ACC07 |
 
-## 10. Recommendations
+# 10. Recommendations
 
 **Now (this week)**
 
@@ -294,7 +295,7 @@ PC; the lease-aware attribution in this hunt does not.
 10. Monitor the reporting server for scheduled jobs doing TXT lookups; servers that never
     browse should not resolve random new domains at all.
 
-## 11. Self-check (brief's checklist, answered)
+# 11. Self-check (brief's checklist, answered)
 
 1. **Depot `06:10:00`** is IST (appliance local time, no marker) = **00:40:00 Z** UTC same day.
    Every depot timestamp in this report was converted with UTC+05:30.
